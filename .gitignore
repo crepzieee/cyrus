@@ -1,6 +1,7 @@
 # Private or local: never commit
 memory.db
 *.db
+*.db-*
 settings.json
 settings.tmp
 cyrus.log
