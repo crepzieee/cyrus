@@ -1,0 +1,4 @@
+* text=auto
+*.bat text eol=crlf
+web/workshop/hands.js binary linguist-generated
+web/workshop/index.html linguist-generated

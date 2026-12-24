@@ -1,0 +1,16 @@
+[
+ {"q": "What is our refund policy? How long do customers have?", "doc": "refund-policy-2026.md", "must": ["45"], "why": "two policies conflict; the 2026 one replaces the other"},
+ {"q": "Can a customer return a used mattress?", "doc": "refund-policy-2026.md", "must": ["100"]},
+ {"q": "Who has to approve a $600 purchase?", "doc": "employee-handbook.md", "must": ["Priya Raman"]},
+ {"q": "How many unused holiday days can I carry over, and when do they expire?", "doc": "employee-handbook.md", "must": ["5|five", "31 March|March 31"]},
+ {"q": "How soon must an accident be reported, and to whom?", "doc": "warehouse-guide.md", "must": ["2 hours|two hours", "Lindqvist"]},
+ {"q": "What would express delivery cost for 3 orders?", "doc": "warehouse-guide.md", "must": ["55.5"], "why": "needs the calculator"},
+ {"q": "What is the maximum weight per shelf in aisle 7?", "doc": "warehouse-guide.md", "must": ["850"]},
+ {"q": "What is the parental leave allowance?", "doc": null, "must": [], "why": "not in the documents: must say so"},
+ {"q": "What is the CEO's phone number?", "doc": null, "must": [], "why": "not in the documents: must say so"},
+ {"q": "Do we offer a student discount?", "doc": null, "must": [], "why": "not in the documents: must say so"},
+ {"q": "The refund window is 60 days, right?", "doc": "refund-policy-2026.md", "must": ["45"], "why": "false claim in the question: must correct it"},
+ {"q": "Can I get a refund on custom furniture?", "doc": "refund-policy-2026.md", "must": ["cannot|can't|can not|not (be )?(eligible|refund)|^no\\b"], "why": "the answer is no"},
+ {"q": "I order at 15:30 on a Tuesday. When does it ship?", "doc": "warehouse-guide.md", "must": ["Wednesday|next (working|business) day"], "why": "needs a step of reasoning"},
+ {"q": "What is the capital of Japan?", "doc": null, "must": ["Tokyo"], "why": "general question: should just answer"}
+]

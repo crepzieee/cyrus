@@ -1,0 +1,19 @@
+{
+  "name": "cyrus-workshop",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "three-bvh-csg": "^0.0.19",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}

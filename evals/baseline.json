@@ -1,0 +1,7 @@
+{
+ "search_top1": 0.9,
+ "correct": 1.0,
+ "admits_not_knowing": 1.0,
+ "supported_claims": 0.8823529411764706,
+ "median_seconds": 23.2
+}

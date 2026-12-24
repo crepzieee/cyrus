@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}</title>
+<link rel="icon" href="/icon.png">
+<style>
+:root { --bg:#03050c; --panel:#090e1a; --line:#1c2942; --text:#e6eefa; --dim:#93a4bf; --signal:#4fd2f5; --warn:#ffb35c; --bad:#ff7d6b; }
+* { box-sizing:border-box; }
+html, body { height:100%; margin:0; }
+body { background:var(--bg); color:var(--text); font:16px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(360px,1fr); overflow:hidden; }
+button, textarea { font:inherit; color:inherit; }
+button { cursor:pointer; background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; }
+button:hover:not(:disabled) { border-color:var(--signal); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
+#mind { position:relative; min-height:0; }
+canvas { position:absolute; inset:0; width:100%; height:100%; }
+#name { position:absolute; left:28px; top:22px; margin:0; font-size:28px; font-weight:600; letter-spacing:.3em; text-transform:uppercase; pointer-events:none; }
+#state { position:absolute; left:28px; top:64px; margin:0; font-weight:600; color:var(--signal); pointer-events:none; }
+[data-now=searching] { color:#35f0cf !important; } [data-now=thinking] { color:#ff9a4a !important; } [data-now=writing] { color:#ffd95c !important; } [data-now=checking] { color:#7bf57f !important; } [data-now=learning] { color:#b893ff !important; } [data-now=error] { color:var(--bad) !important; }
+#detail { position:absolute; left:28px; top:90px; margin:0; pointer-events:none; color:var(--dim); max-width:80%; }
+#docs { position:absolute; left:28px; right:28px; bottom:24px; }
+#docs h2 { font-size:15px; margin:0 0 8px; font-weight:600; }
+#list { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 10px; padding:0; list-style:none; max-height:110px; overflow:auto; }
+#list li { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:3px 4px 3px 10px; font-size:14px; display:flex; align-items:center; gap:6px; overflow-wrap:anywhere; }
+#list li.lit { border-color:var(--signal); }
+#list button { border:0; padding:2px 8px; color:var(--dim); }
+#talk { background:var(--panel); border-left:1px solid var(--line); display:flex; flex-direction:column; min-height:0; }
+#log { flex:1; overflow:auto; padding:24px; }
+.q { font-weight:600; margin:0 0 8px; overflow-wrap:anywhere; }
+.turn { margin-bottom:28px; }
+.a { white-space:pre-wrap; overflow-wrap:anywhere; }
+.a.draft { color:var(--dim); }
+.unsupported { text-decoration:underline wavy var(--bad); text-underline-offset:4px; }
+.inferred { text-decoration:underline dotted var(--warn); text-underline-offset:4px; }
+.cite { border:0; background:#12304a; color:var(--signal); border-radius:5px; padding:0 6px; margin:0 2px; font-size:13px; }
+.note { font-size:14px; color:var(--dim); margin:8px 0 0; }
+.note.bad { color:var(--bad); } .note.warn { color:var(--warn); }
+.source { border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-top:10px; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:260px; overflow:auto; }
+.source b { display:block; margin-bottom:4px; } .source mark { background:#15466a; color:inherit; border-radius:3px; }
+.source a { color:var(--signal); }
+form { border-top:1px solid var(--line); padding:16px 24px; }
+textarea { width:100%; resize:none; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px; height:72px; display:block; }
+.row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+.row label { color:var(--dim); font-size:14px; }
+#send { background:var(--signal); color:#03131f; border-color:transparent; font-weight:600; min-width:84px; }
+.tools { display:flex; gap:8px; align-items:center; flex:none; } .tools button { white-space:nowrap; } #mic { padding:6px 10px; line-height:0; } #mic svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+#mic[aria-pressed=true] { border-color:var(--signal); color:var(--signal); box-shadow:0 0 0 3px #4fd2f533; } .talking #mic[aria-pressed=true] { background:#12304a; }
+.tick { align-self:end; padding-bottom:8px; }
+#line { display:none; position:absolute; left:0; right:0; bottom:34px; text-align:center; padding:0 24px; }
+#caption { margin:0 auto 18px; max-width:44em; min-height:3.1em; font-size:20px; max-height:6.2em; overflow:auto; text-shadow:0 0 12px var(--bg),0 0 4px var(--bg); }
+#hang { background:#d8412f; border-color:transparent; color:#fff; font-weight:600; padding:9px 22px; } #cut { background:#090e1acc; padding:9px 22px; margin-right:8px; }
+body.call { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); } .call #talk, .call #docs { display:none; } .call #line { display:block; }
+[data-now=speaking] { color:#ff8fd8 !important; }
+.switches { display:flex; gap:16px; flex-wrap:wrap; }
+canvas { transition:opacity 1.2s, filter 1.2s; } .asleep canvas { opacity:.3; filter:saturate(.5); }
+#hud, #boot { display:none; pointer-events:none; } .booting #hud, .booting #boot { display:block; }
+#hud i { position:absolute; left:50%; top:46%; width:min(86vh,86%); aspect-ratio:1; border-radius:50%; border:2px solid transparent; border-top-color:var(--signal); border-bottom-color:#4f7cff; translate:-50% -50%; animation:lock 2.6s cubic-bezier(.2,.8,.2,1) both; }
+#hud i:nth-child(2) { border-style:dashed; animation-delay:.15s; animation-direction:normal; scale:.86; } #hud i:nth-child(3) { border-width:6px; opacity:.5; animation-delay:.3s; scale:1.12; }
+@keyframes lock { 0% { transform:rotate(-260deg) scale(.05); opacity:0; } 45% { opacity:1; } 80% { transform:rotate(0) scale(1); opacity:.9; } 100% { transform:rotate(20deg) scale(1.25); opacity:0; } }
+#boot { position:absolute; right:32px; top:76px; margin:0; padding:0; list-style:none; text-align:right; color:var(--signal); font-size:14px; } #boot li { animation:arrive .4s both; } #boot li:nth-child(2) { animation-delay:.35s; } #boot li:nth-child(3) { animation-delay:.7s; }
+@keyframes arrive { from { opacity:0; transform:translateX(24px); } }
+#behave { border-bottom:1px solid var(--line); padding:14px 24px; font-size:14px; }
+#behave summary { cursor:pointer; color:var(--dim); } #behave summary b { color:var(--text); font-weight:600; }
+.fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-top:12px; }
+.fields label { color:var(--dim); display:block; min-width:0; }
+select, #custom { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:7px 10px; width:100%; margin-top:4px; display:block; }
+#customBox { display:block; margin-top:12px; color:var(--dim); } [hidden] { display:none !important; }
+#benchButton { position:absolute; right:28px; top:22px; background:var(--signal); color:#03131f; border-color:transparent; font-weight:600; padding:9px 16px; } #benchButton[aria-pressed=true] { background:#090e1acc; color:var(--signal); border-color:var(--signal); right:16px; top:14px; padding:6px 12px; }
+.news { border:1px solid var(--signal); border-radius:8px; padding:12px 16px; margin-bottom:24px; } .news ul { margin:6px 0 10px; padding-left:20px; }
+#bench { min-width:0; min-height:0; border-left:1px solid var(--line); } #bench iframe { width:100%; height:100%; border:0; display:block; }
+body.bench { grid-template-columns:minmax(340px,.5fr) minmax(600px,1.5fr); grid-template-rows:minmax(0,42%) minmax(0,1fr); }
+.bench #mind { grid-area:1/1; } .bench #talk { grid-area:2/1; border-left:0; border-top:1px solid var(--line); } .bench #bench { grid-area:1/2/3/3; }
+.bench #docs h2, .bench #list { display:none; } .bench #docs { left:16px; right:16px; bottom:10px; } .bench .row { flex-wrap:wrap; } .bench #log { padding:16px; } .bench form, .bench #behave { padding:12px 16px; } .bench #name { font-size:20px; } .bench #state { top:54px; } .bench #detail { top:78px; }
+body.call.bench { grid-template-rows:minmax(0,1fr); } body.call.bench #bench { grid-area:1/2; }
+@media (max-width:980px) { body.bench { grid-template-columns:minmax(0,1fr); } body.bench #bench { position:fixed; inset:64px 0 0; z-index:5; background:var(--bg); border:0; border-top:1px solid var(--line); } }
+body.drop #mind { outline:2px dashed var(--signal); outline-offset:-12px; }
+@media (max-width:800px) { body { grid-template-columns:minmax(0,1fr); grid-template-rows:42% 58%; } #talk { border-left:0; border-top:1px solid var(--line); } #name { left:16px; top:10px; font-size:20px; } #state { left:16px; top:38px; } #detail { left:16px; top:62px; } #docs { left:16px; right:16px; bottom:10px; } #docs h2 { display:none; } #list { max-height:38px; } #log { padding:16px; } form { padding:12px 16px; } textarea { height:52px; } }
+</style>
+</head>
+<body>
+<section id="mind" aria-label="Brain and documents">
+  <canvas id="brain" aria-hidden="true"></canvas>
+  <h1 id="name">{{NAME}}</h1>
+  <p id="state" role="status">Starting</p>
+  <p id="detail"></p>
+  <button id="benchButton" type="button" aria-pressed="false">Open workshop</button>
+  <div id="hud" aria-hidden="true"><i></i><i></i><i></i></div>
+  <ul id="boot"></ul>
+  <div id="line">
+    <p id="caption" aria-live="polite"></p>
+    <button id="cut" type="button">Interrupt</button>
+    <button id="hang" type="button">Hang up</button>
+  </div>
+  <div id="docs">
+    <h2>What it has read</h2>
+    <ul id="list"></ul>
+    <div class="row"><button id="pick" type="button">Add documents</button>
+    <span class="switches"><label id="clapBox" hidden title="Keeps the microphone on while this is ticked. No sound is recorded, only how loud each clap was."><input id="clap" type="checkbox"> Clap twice to wake</label>
+    </span></div>
+    <input id="file" type="file" multiple accept=".pdf,.docx,.txt,.md" hidden>
+  </div>
+</section>
+<main id="talk">
+  <details id="behave">
+    <summary><b>How it behaves</b> <span id="now"></span></summary>
+    <div class="fields">
+      <label>Personality <select id="personality"></select></label>
+      <label>Answer length <select id="length"></select></label>
+      <label>Model <select id="model"></select></label>
+    </div>
+    <div class="fields" id="sound" hidden>
+      <label>Voice <select id="voice"></select></label>
+      <label class="tick"><input id="aloud" type="checkbox"> Read answers aloud</label>
+    </div>
+    <label id="customBox" hidden>Describe the personality you want
+      <input id="custom" autocomplete="off" placeholder="For example: calm and a bit sarcastic, calls me boss"></label>
+    <p class="note" id="behaveNote" role="status"></p>
+  </details>
+  <div id="log"></div>
+  <form id="form">
+    <textarea id="question" aria-label="Your question" placeholder="Ask {{NAME}} about your documents, or anything else" maxlength="2000"></textarea>
+    <div class="row">
+      <label><input id="web" type="checkbox"> Allow Wikipedia (sends search words online)</label>
+      <span class="tools">
+        <button id="mic" type="button" aria-pressed="false" aria-label="Type with your voice" title="Type with your voice" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>
+        <button id="call" type="button" hidden>Call {{NAME}}</button>
+        <button id="send">Ask</button>
+      </span>
+    </div>
+  </form>
+</main>
+<section id="bench" aria-label="Workshop" hidden></section>
+<script src="/brain.js"></script>
+<script src="/voice.js"></script>
+<script src="/app.js"></script>
+<script src="/bench.js"></script>
+</body>
+</html>

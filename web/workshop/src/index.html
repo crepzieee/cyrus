@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyrus workshop</title><style>/*CSS*/</style></head>
+<body class="asleep">
+<video id="cam" muted playsinline></video>
+<canvas id="view" aria-label="3D workbench"></canvas>
+<canvas id="handview"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="top">
+  <div class="brand"><b>Workshop</b><input id="name" aria-label="Design name" maxlength="40" spellcheck="false"></div>
+  <nav>
+    <button id="b-designs" aria-haspopup="true">Designs</button>
+    <button id="b-undo" title="Undo (Ctrl+Z)">Undo</button><button id="b-redo" title="Redo (Ctrl+Y)">Redo</button>
+    <button id="b-hands" aria-pressed="false">Hand control</button>
+    <button id="b-sound" aria-pressed="true">Sound</button>
+    <button id="b-export" class="strong">Export</button>
+    <button id="b-sleep">Sleep</button>
+  </nav>
+</header>
+<aside id="rail" aria-label="Add a part"></aside>
+<section id="info" class="panel" aria-label="Details"></section>
+<section id="menu" class="panel" hidden aria-label="Designs"></section>
+<section id="ask" class="panel" hidden role="dialog" aria-label="Export"></section>
+<footer id="dock">
+  <div id="tools">
+    <label class="pull">Pull apart <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+    <button id="b-run" aria-pressed="false">Run</button>
+    <button id="b-solid" aria-pressed="false">Solid view</button>
+    <button id="b-measure" aria-pressed="false">Measure</button>
+    <button id="b-fit">Fit view</button>
+  </div>
+  <p id="say" role="status"></p>
+  <form id="cmd"><input id="line" autocomplete="off" spellcheck="false" aria-label="Tell the workshop what to build" placeholder="Try: add a 40 mm gear with 16 teeth"><button>Build</button></form>
+</footer>
+<div id="sleep">
+  <button id="wake" aria-label="Wake the workshop"><svg viewBox="0 0 240 240"><g class="r1"><circle cx="120" cy="120" r="108" pathLength="100" stroke-dasharray="22 3 10 5 30 4 20 6"/></g><g class="r2"><circle cx="120" cy="120" r="90" pathLength="120" stroke-dasharray="1 1"/></g><g class="r3"><circle cx="120" cy="120" r="70" pathLength="100" stroke-dasharray="40 10"/></g><circle class="core" cx="120" cy="120" r="30"/></svg></button>
+  <h1>Cyrus workshop</h1>
+  <p id="sleepnote">Click the ring to wake it</p>
+  <button id="b-clap" aria-pressed="false">Wake on two claps</button>
+  <ul id="bootlog"></ul>
+</div>
+<script>/*JS*/</script>
+</body></html>
